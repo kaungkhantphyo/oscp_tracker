@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSCP skill tracker</title>
+<meta name="description" content="Track 107 small OSCP skills, one at a time.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6b5d'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #18212d; --muted: #566273;
+  --line: #dce1e8; --control: #8390a1; --accent: #0b6b5d; --on-accent: #ffffff; --tint: #e3f1ee;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11161c; --surface: #1a2129; --ink: #e7ebf0; --muted: #a0abba;
+  --line: #2d3743; --control: #728095; --accent: #5cc9b3; --on-accent: #0c1f1b; --tint: #1c3531;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+h1, h2, p { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+code { font: .875em/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.btn { min-height: 40px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.btn:hover { border-color: var(--control); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-top: 24px; padding-bottom: 20px; }
+h1 { font-size: 1.375rem; line-height: 1.25; }
+.total { flex: 1 1 260px; display: flex; align-items: center; gap: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bar { display: block; flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.focus { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; }
+.focus h2 { font-size: 1.625rem; line-height: 1.25; margin: 2px 0 14px; text-wrap: balance; }
+.label { color: var(--muted); font-size: .9375rem; }
+.focus dl { margin: 0 0 20px; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+.focus dt { color: var(--muted); } .focus dd { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.note { display: flex; flex-direction: column; gap: 6px; }
+textarea { width: 100%; min-height: 132px; flex: 1; resize: vertical; padding: 10px 12px; border: 1px solid var(--control); border-radius: 8px; background: var(--surface); }
+
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; padding-top: 32px; padding-bottom: 64px; }
+nav { display: flex; flex-direction: column; gap: 2px; align-self: start; position: sticky; top: 16px; }
+nav button { display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: none; }
+nav button:hover { background: var(--line); }
+nav button[aria-current] { background: var(--tint); font-weight: 600; }
+nav span:last-child { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.listhead { display: grid; gap: 12px; margin-bottom: 14px; }
+.listhead h2 { font-size: 1.25rem; }
+.listhead p { color: var(--muted); }
+.filters { justify-content: space-between; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.filters input[type=search] { width: 280px; min-height: 40px; padding: 7px 12px; border: 1px solid var(--control); border-radius: 8px; background: var(--surface); }
+.filters label { display: flex; align-items: center; gap: 8px; }
+input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+ul { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+li + li { border-top: 1px solid var(--line); }
+li.current { background: var(--tint); }
+.row { display: grid; grid-template-columns: 20px 40px minmax(0, 1fr) minmax(0, 224px) 74px; gap: 4px 12px; align-items: center; padding: 12px 16px; }
+.num { color: var(--muted); font-variant-numeric: tabular-nums; }
+.name { font-weight: 600; cursor: pointer; }
+.done .name { color: var(--muted); font-weight: 400; }
+.look { color: var(--muted); font-size: .9375rem; }
+.row > .label { text-align: center; }
+.row .btn { min-height: 36px; padding: 4px 12px; }
+.extra { padding: 0 16px 16px 88px; }
+.empty { padding: 32px 16px; text-align: center; color: var(--muted); }
+#status { position: fixed; left: 50%; bottom: 20px; translate: -50% 0; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 8px; background: var(--ink); color: var(--bg); }
+#status:empty { display: none; }
+
+@media (max-width: 860px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .focus { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 20px; }
+  nav { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); align-self: stretch; }
+}
+@media (max-width: 600px) {
+  nav { grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: 20px 40px minmax(0, 1fr) 74px; }
+  .tool { grid-column: 3 / -1; grid-row: 2; }
+  .extra { padding-left: 16px; }
+  .filters, .filters input[type=search] { width: 100%; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>OSCP skill tracker</h1>
+    <div class="total"><span class="bar"><i id="totalBar"></i></span><span id="totalText"></span></div>
+    <div class="tools">
+      <button class="btn" id="export">Save backup</button>
+      <button class="btn" id="import">Load backup</button>
+      <button class="btn" id="theme"></button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap"><section class="focus" id="focus" aria-label="Current skill"></section></div>
+  <div class="wrap layout">
+    <nav id="nav" aria-label="Skill groups"></nav>
+    <section>
+      <div class="listhead">
+        <div><h2 id="title"></h2><p id="intro"></p></div>
+        <div class="filters">
+          <input type="search" id="search" placeholder="Search all skills" aria-label="Search all skills">
+          <label><input type="checkbox" id="hideDone"> Hide done</label>
+        </div>
+      </div>
+      <ul id="list"></ul>
+    </section>
+  </div>
+</main>
+<div id="status" role="status"></div>
+
+<!-- The skill list. A line starting with # opens a group: name | intro. Every other line is one skill: name | what to look for | main tool.
+     Progress is saved by skill number, so add new skills at the end of a group. -->
+<script type="text/plain" id="skills">
+# Enumeration | Find out what is running and what each service gives you.
+Find live hosts | Which IPs respond | `nmap -sn`
+Scan all TCP ports | Every open port, not only the top 1,000 | `nmap -p-`
+Identify services | Names and versions | `nmap -sC -sV`
+Scan common UDP ports | SNMP, DNS, TFTP | `nmap -sU --top-ports 100`
+Read banners by hand | Version text, odd services | `nc`
+FTP (21) | Anonymous login, readable or writable files | `ftp`
+SMB (139, 445) | Open shares, usernames | `smbclient`, `enum4linux-ng`
+NFS (111, 2049) | Folders you can mount | `showmount`
+SNMP (UDP 161) | Users, processes, leaked passwords | `snmpwalk`
+DNS (53) | Hostnames, zone transfer | `dig`
+SMTP (25) | Valid usernames | `smtp-user-enum`
+LDAP (389) | Domain users, notes in descriptions | `ldapsearch`
+Databases (MySQL 3306, MSSQL 1433) | Weak logins, stored passwords | `mysql`, `impacket-mssqlclient`
+Remote access (SSH 22, RDP 3389, WinRM 5985) | Login methods, where found passwords work | `ssh`, `nxc`
+Web technology | Server, framework, version | `whatweb`
+Web page source | Comments, links, `robots.txt` | Browser, `curl`
+Hidden directories and files | Admin pages, backups, configs | `gobuster`, `feroxbuster`
+Virtual hosts | Extra sites on the same IP | `ffuf`
+Hidden parameters | Inputs the page does not show | `ffuf`
+CMS such as WordPress | Users, plugins, versions | `wpscan`
+# Web attacks | Turn a weak web page into file access, data or a shell. Practice SQL injection by hand, because sqlmap is banned in the exam.
+Intercept and repeat requests | Which inputs the server trusts | Burp Suite
+Default and weak logins | Admin panels with known passwords | Browser, Burp Suite
+Directory traversal | Files outside the web folder | `curl`, Burp Suite
+Local file inclusion (LFI) | A page that loads files by name | `curl`, Burp Suite
+LFI to code execution | Logs or PHP wrappers you can use | Burp Suite
+Remote file inclusion (RFI) | A page that loads files from a URL | `python3 -m http.server`
+File upload | Weak checks on file type or name | Burp Suite
+Command injection | Input that reaches a system command | Burp Suite
+SQL injection: login bypass | Login forms that break on a quote | Browser, Burp Suite
+SQL injection: UNION | Query results shown on the page | Burp Suite
+SQL injection: error, boolean and time based | Data leaked through errors or delays | Burp Suite
+SQL injection to code execution | File writes, `xp_cmdshell` on MSSQL | SQL by hand
+Cross-site scripting (XSS) | Input that runs in another user's browser | Browser
+# Public exploits | Go from a version number to a working exploit.
+Search by product and version | An exploit that matches exactly | `searchsploit`, Exploit-DB, GitHub
+Read the code first | What it does, what it needs, anything harmful | Text editor
+Change the settings | Target, port, path, your own IP | Text editor
+Replace the payload | A payload that fits the target | `msfvenom`
+Fix Python errors | Python 2 code, missing modules | `python3`, `venv`
+Compile C exploits | Correct system and architecture | `gcc`, `mingw-w64`
+Find out why it failed | Wrong version, blocked port, bad path | `tcpdump`, Burp Suite
+# Passwords | Get passwords, crack them and try them everywhere.
+Attack a network login | A weak SSH, FTP or RDP password | `hydra`
+Attack a web login | The failure message, then a weak password | `hydra`, `ffuf`
+Password spraying | One password that works for many users | `nxc`
+Identify a hash | The hash type and mode number | `hashid`, hashcat examples
+Crack a hash | The plain password | `hashcat`, `john`
+Use cracking rules | Common changes such as a capital or a year | `hashcat -r`
+Build a custom wordlist | Words from the target's site | `cewl`
+Crack an SSH key passphrase | A protected private key | `ssh2john`
+Crack ZIP and KeePass files | Protected files with secrets inside | `zip2john`, `keepass2john`
+Reuse passwords | Other users and services they open | `nxc`
+Use an NTLM hash without cracking it | Windows logins that accept the hash | `nxc`, `evil-winrm`
+# Shells and file transfer | Get a stable shell and move your tools onto the target. Metasploit is allowed on only one exam target, so learn the manual way first.
+Reverse shell | An outgoing port the target allows | `nc`, `rlwrap`
+Bind shell | A target port you can reach | `nc`
+Web shell | A web folder that runs your file | Browser, `curl`
+Upgrade a Linux shell | Tab completion, Ctrl+C, `su` | `python3` pty, `stty`
+Create a payload | The right system, architecture and format | `msfvenom`
+Move files to and from Linux | A writable folder and a download tool | `wget`, `curl`, `scp`
+Move files to and from Windows | A method that is not blocked | `certutil`, PowerShell, `impacket-smbserver`
+Metasploit basics | Modules, handlers, sessions | `msfconsole`
+Client-side attacks | Files a user would open | Office macros, shortcut files
+Antivirus evasion basics | Why a payload was detected | Windows Defender in your lab
+# Linux privilege escalation | Go from a normal user to root.
+Manual enumeration | User, groups, system, processes, local ports | `id`, `uname -a`, `ps aux`, `ss -tlnp`
+Automated enumeration | Highlighted findings to check by hand | LinPEAS
+Sudo rights | Commands you can run as root | `sudo -l`, GTFOBins
+SUID files | Unusual programs that run as root | `find -perm -4000`, GTFOBins
+Capabilities | Programs with extra powers | `getcap -r /`
+Cron jobs | Root scripts you can change | `cat /etc/crontab`, `pspy`
+Writable files | Write access to `/etc/passwd` or service files | `find -writable`
+PATH hijacking | Root programs that call commands without a full path | `strings`, `echo $PATH`
+Saved passwords and keys | Configs, history, SSH keys, backups | `grep -r`, `history`
+Risky groups | Membership of docker, lxd or disk | `id`
+NFS `no_root_squash` | Shares that trust your root user | `cat /etc/exports`
+Kernel exploits | An old kernel; use this last | `uname -r`, `searchsploit`
+# Windows privilege escalation | Go from a normal user to administrator or SYSTEM.
+Manual enumeration | User, groups, privileges, patches, software | `whoami /all`, `systeminfo`
+Automated enumeration | Findings to check by hand | WinPEAS, PowerUp
+Weak service permissions | Service files or settings you can change | `icacls`, `sc qc`
+Unquoted service paths | Paths with spaces and a writable folder | `wmic service`, `icacls`
+DLL hijacking | A missing DLL in a folder you can write to | Process Monitor
+Scheduled tasks | Privileged tasks that run a file you can change | `schtasks`
+Saved passwords in files | Configs, notes, unattended install files | `findstr`, `Get-ChildItem`
+PowerShell history | Passwords typed in commands | `Get-History`, PSReadLine file
+Registry and stored credentials | Autologon passwords, saved logins | `reg query`, `cmdkey /list`
+Token privileges | SeImpersonate, SeBackup | `whoami /priv`, PrintSpoofer, GodPotato
+AlwaysInstallElevated | Installers that run as SYSTEM | `reg query`, `msfvenom`
+Kernel exploits | Missing patches; use this last | `systeminfo`
+# Pivoting | Use one machine to reach another network.
+Find a second network | Extra network cards, routes, neighbors | `ip a`, `ipconfig`, `arp -a`
+SSH local forwarding | One internal port you want to reach | `ssh -L`
+SSH remote forwarding | A way back when you cannot connect in | `ssh -R`
+SSH dynamic forwarding | Access to many internal ports | `ssh -D`, `proxychains`
+Windows port forwarding | A Windows machine as the relay | `netsh`, `plink`
+Chisel | A tunnel when SSH is not available | `chisel`
+Ligolo-ng | Full access to the internal network | `ligolo-ng`
+Scan through a tunnel | Internal hosts and ports | `nmap -sT`, `proxychains`
+Reverse shell through a tunnel | A listener on the middle machine | Ligolo-ng, Chisel
+# Active Directory | Start as a normal domain user and work toward domain admin.
+Enumerate users and groups | Admins, service accounts, descriptions | `net user /domain`, PowerView
+Enumerate shares | Passwords and scripts, including SYSVOL | `nxc smb --shares`
+Map the domain | Paths from your user to an admin | BloodHound
+Domain password spraying | Lockout policy first, then a shared password | `nxc`, `kerbrute`
+AS-REP roasting | Users without Kerberos pre-authentication | `impacket-GetNPUsers`, `hashcat`
+Kerberoasting | Service accounts with weak passwords | `impacket-GetUserSPNs`, `hashcat`
+Weak object permissions | GenericAll, WriteDACL and similar rights | BloodHound, PowerView
+Dump credentials | Hashes and tickets on machines you control | Mimikatz, `impacket-secretsdump`
+Pass-the-hash | Other machines where the hash is admin | `nxc`, `impacket-psexec`
+Overpass-the-hash and pass-the-ticket | Kerberos access from a hash or ticket | Mimikatz, Rubeus
+Move between machines | Remote access as another user | `evil-winrm`, `impacket-wmiexec`
+Silver tickets | A service account hash | Mimikatz, `impacket-ticketer`
+DCSync | An account with replication rights | `impacket-secretsdump`
+</script>
+
+<script>
+const KEY = "oscp-tracker";
+const $ = (id) => document.getElementById(id);
+
+const groups = [];
+for (const line of $("skills").textContent.trim().split("\n")) {
+  const parts = line.split("|").map((part) => part.trim());
+  if (line.startsWith("#")) {
+    groups.push({ name: parts[0].slice(1).trim(), intro: parts[1], skills: [] });
+  } else {
+    const group = groups.at(-1);
+    group.skills.push({ id: `${groups.length}.${group.skills.length + 1}`, group: groups.length - 1, name: parts[0], look: parts[1], tool: parts[2] });
+  }
+}
+const all = groups.flatMap((group) => group.skills);
+const byId = new Map(all.map((skill) => [skill.id, skill]));
+
+// done: { "1.2": "2026-12-22" }, notes: { "1.2": "text" }, current: skill id or null
+function clean(raw) {
+  const out = { done: {}, notes: {}, current: null };
+  for (const { id } of all) {
+    if (typeof raw?.done?.[id] === "string") out.done[id] = raw.done[id];
+    if (typeof raw?.notes?.[id] === "string" && raw.notes[id]) out.notes[id] = raw.notes[id];
+  }
+  if (byId.has(raw?.current) && !out.done[raw.current]) out.current = raw.current;
+  return out;
+}
+
+function load() {
+  try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return clean(null); }
+}
+
+let state = load();
+let open = null;
+let shown = state.current ? byId.get(state.current).group : 0;
+
+let statusTimer;
+function say(text) {
+  $("status").textContent = text;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => { $("status").textContent = ""; }, 5000);
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch { say("Your browser blocked saving. Use Save backup before you close this page."); }
+}
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+// Text between backticks becomes code.
+const rich = (text) => text.split("`").map((part, i) => (i % 2 ? el("code", { textContent: part }) : part));
+
+const today = () => new Date().toLocaleDateString("en-CA");
+const doneIn = (skills) => skills.filter((skill) => state.done[skill.id]).length;
+
+// The next unfinished skill after this one, starting again from the top at the end.
+function nextAfter(id) {
+  const at = all.findIndex((skill) => skill.id === id);
+  return [...all.slice(at + 1), ...all.slice(0, at + 1)].find((skill) => !state.done[skill.id]) ?? null;
+}
+
+function practice(skill) {
+  state.current = skill?.id ?? null;
+  if (skill) shown = skill.group;
+  open = null;
+  save();
+  render();
+}
+
+function setDone(skill, done) {
+  if (done) state.done[skill.id] = today();
+  else delete state.done[skill.id];
+  if (done && state.current === skill.id) return practice(nextAfter(skill.id));
+  save();
+  render();
+}
+
+function noteBox(skill, label) {
+  const box = el("textarea", { id: `note-${skill.id}`, value: state.notes[skill.id] ?? "", placeholder: "Commands that worked, what went wrong, what to remember" });
+  box.addEventListener("input", () => {
+    if (box.value) state.notes[skill.id] = box.value;
+    else delete state.notes[skill.id];
+    save();
+  });
+  return el("div", { className: "note" }, el("label", { className: "label", htmlFor: box.id, textContent: label }), box);
+}
+
+function button(text, onclick, className = "btn") {
+  return el("button", { type: "button", textContent: text, className, onclick });
+}
+
+function renderFocus() {
+  const skill = byId.get(state.current);
+  if (!skill) {
+    const next = nextAfter(null);
+    $("focus").replaceChildren(el("div", {},
+      el("h2", { textContent: next ? "Pick one skill to practice" : `All ${all.length} skills done` }),
+      next
+        ? button(`Start with ${next.id}`, () => practice(next), "btn primary")
+        : el("p", { className: "label", textContent: "Next, combine skills on full practice boxes." })));
+    return;
+  }
+  $("focus").replaceChildren(
+    el("div", {},
+      el("p", { className: "label", textContent: `Practicing now: ${skill.id}, ${groups[skill.group].name}` }),
+      el("h2", {}, ...rich(skill.name)),
+      el("dl", {},
+        el("dt", { textContent: "Look for" }), el("dd", {}, ...rich(skill.look)),
+        el("dt", { textContent: "Tool" }), el("dd", {}, ...rich(skill.tool)),
+        el("dt", { textContent: "Done when" }), el("dd", { textContent: "You can repeat it the next day without notes" })),
+      el("div", { className: "actions" },
+        button("Mark done", () => setDone(skill, true), "btn primary"),
+        button("Skip for now", () => practice(nextAfter(skill.id))))),
+    noteBox(skill, "Your notes"));
+}
+
+function renderRow(skill, searching) {
+  const done = state.done[skill.id];
+  const current = state.current === skill.id;
+  const check = el("input", { type: "checkbox", id: `done-${skill.id}`, checked: Boolean(done) });
+  check.addEventListener("change", () => {
+    setDone(skill, check.checked);
+    $(`done-${skill.id}`)?.focus();
+  });
+  const look = el("div", { className: "look" }, ...rich(skill.look));
+  if (done) look.append(` (done ${done})`);
+  if (searching) look.append(` (${groups[skill.group].name})`);
+
+  const notes = button(state.notes[skill.id] ? "Notes ✎" : "Notes", () => {
+    open = open === skill.id ? null : skill.id;
+    renderList();
+    $(open ? `note-${open}` : `notes-${skill.id}`)?.focus();
+  });
+  notes.id = `notes-${skill.id}`;
+  notes.ariaExpanded = String(open === skill.id);
+  notes.ariaLabel = `Notes for ${skill.id}`;
+
+  const row = el("li", { className: `${done ? "done" : ""} ${current ? "current" : ""}` },
+    el("div", { className: "row" },
+      check,
+      el("span", { className: "num", textContent: skill.id }),
+      el("div", {}, el("label", { className: "name", htmlFor: check.id }, ...rich(skill.name)), look),
+      el("div", { className: "tool" }, ...rich(skill.tool)),
+      current ? el("span", { className: "label", textContent: "Now" }) : notes));
+  if (open === skill.id && !current) {
+    const extra = el("div", { className: "extra" }, noteBox(skill, `Notes for ${skill.id}`));
+    if (!done) {
+      const start = button("Practice this now", () => { practice(skill); scrollTo({ top: 0 }); });
+      start.style.marginTop = "8px";
+      extra.append(start);
+    }
+    row.append(extra);
+  }
+  return row;
+}
+
+function renderList() {
+  const query = $("search").value.trim().toLowerCase();
+  const group = groups[shown];
+  let skills = query
+    ? all.filter((s) => `${s.id} ${s.name} ${s.look} ${s.tool} ${groups[s.group].name}`.replaceAll("`", "").toLowerCase().includes(query))
+    : group.skills;
+  $("title").textContent = query ? `${skills.length} matching ${skills.length === 1 ? "skill" : "skills"}` : `${shown + 1}. ${group.name}`;
+  $("intro").textContent = query ? "Across all groups" : group.intro;
+  const found = skills.length;
+  if ($("hideDone").checked) skills = skills.filter((s) => !state.done[s.id]);
+  $("list").replaceChildren(...(skills.length
+    ? skills.map((s) => renderRow(s, Boolean(query)))
+    : [el("li", { className: "empty", textContent: found ? "Everything here is done. Untick Hide done to see it." : "No skill matches. Try a tool name such as nmap." })]));
+}
+
+function renderNav() {
+  $("nav").replaceChildren(...groups.map((group, i) => {
+    const item = el("button", { type: "button", onclick: () => {
+      shown = i;
+      open = null;
+      $("search").value = "";
+      renderNav();
+      renderList();
+      $("nav").children[i].focus();
+    } },
+      el("span", { textContent: `${i + 1}. ${group.name}` }),
+      el("span", { textContent: `${doneIn(group.skills)}/${group.skills.length}` }));
+    if (i === shown) item.setAttribute("aria-current", "true");
+    return item;
+  }));
+}
+
+function render() {
+  const done = doneIn(all);
+  $("totalText").textContent = `${done} of ${all.length} done`;
+  $("totalBar").style.width = `${(done / all.length) * 100}%`;
+  renderFocus();
+  renderNav();
+  renderList();
+}
+
+$("search").addEventListener("input", renderList);
+$("hideDone").addEventListener("change", renderList);
+
+$("export").addEventListener("click", () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+  el("a", { href: url, download: `oscp-tracker-${today()}.json` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  say("Backup saved to your downloads.");
+});
+
+$("import").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", async () => {
+  const file = $("file").files[0];
+  $("file").value = "";
+  if (!file) return;
+  try {
+    const raw = JSON.parse(await file.text());
+    if (typeof raw?.done !== "object" || typeof raw?.notes !== "object") throw new Error("not a backup");
+    const loaded = clean(raw);
+    // Merge, so loading an old backup never erases newer progress. Two different notes are both kept.
+    for (const [id, note] of Object.entries(loaded.notes)) {
+      const mine = state.notes[id];
+      state.notes[id] = !mine || note.includes(mine) ? note : mine.includes(note) ? mine : `${mine}\n\n${note}`;
+    }
+    state = clean({ done: { ...loaded.done, ...state.done }, notes: state.notes, current: state.current ?? loaded.current });
+    save();
+    render();
+    say("Backup added to your progress.");
+  } catch {
+    say("That file is not a tracker backup. Choose a file made with Save backup.");
+  }
+});
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $("theme").textContent = theme === "dark" ? "Light mode" : "Dark mode";
+}
+let theme;
+try { theme = localStorage.getItem(`${KEY}-theme`); } catch {}
+setTheme(theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("theme").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  setTheme(next);
+  try { localStorage.setItem(`${KEY}-theme`, next); } catch {}
+});
+
+// Another tab changed the progress: show the newest version here too.
+addEventListener("storage", (event) => {
+  if (event.key !== KEY) return;
+  state = load();
+  render();
+});
+
+render();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
