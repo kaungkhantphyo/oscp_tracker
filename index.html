@@ -3,122 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OSCP skill tracker</title>
-<meta name="description" content="Track 107 small OSCP skills, one at a time.">
+<title>OSCP skills</title>
+<meta name="description" content="Track 107 small OSCP skills, one category at a time.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6b5d'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
-:root {
-  color-scheme: light;
-  --bg: #f4f6f8; --surface: #ffffff; --ink: #18212d; --muted: #566273;
-  --line: #dce1e8; --control: #8390a1; --accent: #0b6b5d; --on-accent: #ffffff; --tint: #e3f1ee;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #11161c; --surface: #1a2129; --ink: #e7ebf0; --muted: #a0abba;
-  --line: #2d3743; --control: #728095; --accent: #5cc9b3; --on-accent: #0c1f1b; --tint: #1c3531;
-}
+:root { color-scheme: light; --bg: #fff; --ink: #1b2028; --muted: #626c79; --line: #e6e9ed; --control: #8a94a1; --accent: #0b6b5d; --on-accent: #fff; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #14181d; --ink: #e8ebef; --muted: #9ba5b2; --line: #2a313a; --control: #6f7b89; --accent: #5cc9b3; --on-accent: #0c1f1b; }
 * { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
-h1, h2, p { margin: 0; }
-button, input, textarea { font: inherit; color: inherit; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+main, footer { width: 100%; max-width: 688px; margin: 0 auto; padding: 0 24px; }
+main { flex: 1; padding-top: 64px; padding-bottom: 64px; }
+h1, p { margin: 0; }
+h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
+h1:focus { outline: none; }
+a { color: inherit; text-decoration: none; }
+button, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-code { font: .875em/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-.btn { min-height: 40px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-.btn:hover { border-color: var(--control); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-
-header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-top: 24px; padding-bottom: 20px; }
-h1 { font-size: 1.375rem; line-height: 1.25; }
-.total { flex: 1 1 260px; display: flex; align-items: center; gap: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.bar { display: block; flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+code { font: .9em/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; }
+.muted { color: var(--muted); }
+.up { display: inline-block; margin-bottom: 24px; color: var(--muted); }
+a:hover .title, .up:hover, footer button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.sub { margin-top: 8px; color: var(--muted); }
+.count { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { display: block; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); }
-.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { display: inline-block; min-height: 48px; padding: 11px 22px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn.plain { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--control); }
+.continue { margin-top: 28px; }
 
-.focus { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; }
-.focus h2 { font-size: 1.625rem; line-height: 1.25; margin: 2px 0 14px; text-wrap: balance; }
-.label { color: var(--muted); font-size: .9375rem; }
-.focus dl { margin: 0 0 20px; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
-.focus dt { color: var(--muted); } .focus dd { margin: 0; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.note { display: flex; flex-direction: column; gap: 6px; }
-textarea { width: 100%; min-height: 132px; flex: 1; resize: vertical; padding: 10px 12px; border: 1px solid var(--control); border-radius: 8px; background: var(--surface); }
+ul { list-style: none; margin: 40px 0 0; padding: 0; }
+li { border-top: 1px solid var(--line); }
+li:last-child { border-bottom: 1px solid var(--line); }
+.group { display: grid; grid-template-columns: 28px minmax(0, 1fr) 72px 52px; gap: 12px; align-items: center; padding: 17px 0; }
+.group .count { text-align: right; }
+.skill { display: flex; align-items: center; gap: 16px; }
+.skill a { flex: 1; padding: 14px 0; }
+.skill.done a { color: var(--muted); }
+input[type=checkbox] { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 
-.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; padding-top: 32px; padding-bottom: 64px; }
-nav { display: flex; flex-direction: column; gap: 2px; align-self: start; position: sticky; top: 16px; }
-nav button { display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: none; }
-nav button:hover { background: var(--line); }
-nav button[aria-current] { background: var(--tint); font-weight: 600; }
-nav span:last-child { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.listhead { display: grid; gap: 12px; margin-bottom: 14px; }
-.listhead h2 { font-size: 1.25rem; }
-.listhead p { color: var(--muted); }
-.filters { justify-content: space-between; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.filters input[type=search] { width: 280px; min-height: 40px; padding: 7px 12px; border: 1px solid var(--control); border-radius: 8px; background: var(--surface); }
-.filters label { display: flex; align-items: center; gap: 8px; }
-input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-ul { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-li + li { border-top: 1px solid var(--line); }
-li.current { background: var(--tint); }
-.row { display: grid; grid-template-columns: 20px 40px minmax(0, 1fr) minmax(0, 224px) 88px; gap: 4px 12px; align-items: center; padding: 12px 16px; }
-.num { color: var(--muted); font-variant-numeric: tabular-nums; }
-.name { font-weight: 600; cursor: pointer; }
-.done .name { color: var(--muted); font-weight: 400; }
-.look { color: var(--muted); font-size: .9375rem; }
-.row > .label { text-align: center; }
-.row .btn { justify-self: end; white-space: nowrap; min-height: 36px; padding: 4px 12px; }
-.extra { padding: 0 16px 16px 88px; }
-.empty { padding: 32px 16px; text-align: center; color: var(--muted); }
+dl { margin: 36px 0 16px; }
+dt { color: var(--muted); font-size: .9375rem; }
+dd { margin: 2px 0 20px; font-size: 1.125rem; }
+details { margin-top: 32px; }
+summary { width: fit-content; color: var(--muted); cursor: pointer; }
+summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+textarea { display: block; width: 100%; height: 340px; resize: vertical; margin: 16px 0; padding: 14px 16px; border: 1px solid var(--control); border-radius: 8px; background: var(--bg); font-size: .9375rem; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); }
+.pager a:last-child { grid-column: 2; text-align: right; }
+.pager span { display: block; }
+
+footer { padding-bottom: 28px; }
+footer button { padding: 8px 0; border: 0; background: none; color: var(--muted); font-size: .9375rem; }
 #status { position: fixed; left: 50%; bottom: 20px; translate: -50% 0; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 8px; background: var(--ink); color: var(--bg); }
 #status:empty { display: none; }
-
-@media (max-width: 860px) {
-  .wrap { padding-left: 16px; padding-right: 16px; }
-  .focus { grid-template-columns: minmax(0, 1fr); padding: 18px; }
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 20px; }
-  nav { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); align-self: stretch; }
-}
-@media (max-width: 600px) {
-  nav { grid-template-columns: minmax(0, 1fr); }
-  .row { grid-template-columns: 20px 40px minmax(0, 1fr) 88px; }
-  .tool { grid-column: 3 / -1; grid-row: 2; }
-  .extra { padding-left: 16px; }
-  .filters, .filters input[type=search] { width: 100%; }
+@media (max-width: 560px) {
+  main { padding-top: 36px; }
+  main, footer { padding-left: 20px; padding-right: 20px; }
+  h1 { font-size: 1.625rem; }
+  .group { grid-template-columns: 20px minmax(0, 1fr) 52px; }
+  .group .bar { display: none; }
 }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>OSCP skill tracker</h1>
-    <div class="total"><span class="bar"><i id="totalBar"></i></span><span id="totalText"></span></div>
-    <div class="tools">
-      <button class="btn" id="export">Save backup</button>
-      <button class="btn" id="import">Load backup</button>
-      <button class="btn" id="theme"></button>
-      <input type="file" id="file" accept=".json,application/json" hidden>
-    </div>
-  </div>
-</header>
-
-<main>
-  <div class="wrap"><section class="focus" id="focus" aria-label="Current skill"></section></div>
-  <div class="wrap layout">
-    <nav id="nav" aria-label="Skill groups"></nav>
-    <section>
-      <div class="listhead">
-        <div><h2 id="title"></h2><p id="intro"></p></div>
-        <div class="filters">
-          <input type="search" id="search" placeholder="Search all skills" aria-label="Search all skills">
-          <label><input type="checkbox" id="hideDone"> Hide done</label>
-        </div>
-      </div>
-      <ul id="list"></ul>
-    </section>
-  </div>
-</main>
+<main id="page"></main>
+<footer>
+  <button type="button" id="theme"></button>
+</footer>
 <div id="status" role="status"></div>
 
 <!-- The skill list. A line starting with # opens a group: name | intro. Every other line is one skill: name | what to look for | main tool.
@@ -250,27 +202,23 @@ const groups = [];
 for (const line of $("skills").textContent.trim().split("\n")) {
   const parts = line.split("|").map((part) => part.trim());
   if (line.startsWith("#")) {
-    groups.push({ name: parts[0].slice(1).trim(), intro: parts[1], skills: [] });
+    groups.push({ id: String(groups.length + 1), name: parts[0].slice(1).trim(), intro: parts[1], skills: [] });
   } else {
     const group = groups.at(-1);
-    group.skills.push({ id: `${groups.length}.${group.skills.length + 1}`, group: groups.length - 1, name: parts[0], look: parts[1], tool: parts[2] });
+    group.skills.push({ id: `${group.id}.${group.skills.length + 1}`, group, name: parts[0], look: parts[1], tool: parts[2] });
   }
 }
 const all = groups.flatMap((group) => group.skills);
-const byId = new Map(all.map((skill) => [skill.id, skill]));
+const byId = new Map([...groups, ...all].map((item) => [item.id, item]));
 
-// done: { "1.2": "2026-12-22" }, notes: { "1.2": "text" }, current: skill id or null
-// back: the skills you left, newest last, as { id, done }. done is true when you left by marking it done.
+// done: { "1.2": "2026-12-22" }, current: the skill to continue with, or null.
+// Other saved fields, such as notes from an older version, are kept as they are.
 function clean(raw) {
-  const out = { done: {}, notes: {}, current: null, back: [] };
+  const out = { ...raw, done: {}, current: null };
   for (const { id } of all) {
     if (typeof raw?.done?.[id] === "string") out.done[id] = raw.done[id];
-    if (typeof raw?.notes?.[id] === "string" && raw.notes[id]) out.notes[id] = raw.notes[id];
   }
-  if (Array.isArray(raw?.back)) {
-    out.back = raw.back.filter((step) => byId.has(step?.id)).map((step) => ({ id: step.id, done: step.done === true })).slice(-50);
-  }
-  if (byId.has(raw?.current) && !out.done[raw.current]) out.current = raw.current;
+  if (all.some((skill) => skill.id === raw?.current)) out.current = raw.current;
   return out;
 }
 
@@ -279,8 +227,6 @@ function load() {
 }
 
 let state = load();
-let open = null;
-let shown = state.current ? byId.get(state.current).group : 0;
 
 let statusTimer;
 function say(text) {
@@ -291,7 +237,7 @@ function say(text) {
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
-  catch { say("Your browser blocked saving. Use Save backup before you close this page."); }
+  catch { say("Your browser blocked saving, so your progress will be lost when you close this page."); }
 }
 
 function el(tag, props = {}, ...children) {
@@ -306,211 +252,153 @@ const rich = (text) => text.split("`").map((part, i) => (i % 2 ? el("code", { te
 const today = () => new Date().toLocaleDateString("en-CA");
 const doneIn = (skills) => skills.filter((skill) => state.done[skill.id]).length;
 
-// The next unfinished skill after this one, starting again from the top at the end.
-function nextAfter(id) {
-  const at = all.findIndex((skill) => skill.id === id);
-  return [...all.slice(at + 1), ...all.slice(0, at + 1)].find((skill) => !state.done[skill.id]) ?? null;
-}
-
-function practice(skill) {
-  if (state.current && state.current !== skill?.id) {
-    state.back.push({ id: state.current, done: Boolean(state.done[state.current]) });
-    state.back = state.back.slice(-50);
-  }
-  show(skill);
-}
-
-function show(skill) {
-  state.current = skill?.id ?? null;
-  if (skill) shown = skill.group;
-  open = null;
-  save();
-  render();
-}
-
-// The newest step you can return to. Skipped skills that you finished later are passed over.
-function lastStep() {
-  return state.back.findLast((step) => step.id !== state.current && (step.done || !state.done[step.id])) ?? null;
-}
-
-function goBack() {
-  const step = lastStep();
-  state.back = state.back.slice(0, state.back.lastIndexOf(step));
-  delete state.done[step.id];
-  show(byId.get(step.id));
-  ($("back") ?? $("focus").querySelector("button")).focus();
-}
-
-function backButton() {
-  const step = lastStep();
-  if (!step) return [];
-  const back = button(state.done[step.id] ? `Undo done: ${step.id}` : `Back to ${step.id}`, goBack);
-  back.id = "back";
-  back.title = byId.get(step.id).name.replaceAll("`", "");
-  return [back];
-}
-
 function setDone(skill, done) {
   if (done) state.done[skill.id] = today();
   else delete state.done[skill.id];
-  if (done && state.current === skill.id) return practice(nextAfter(skill.id));
   save();
-  render();
 }
 
-function noteBox(skill, label) {
-  const box = el("textarea", { id: `note-${skill.id}`, value: state.notes[skill.id] ?? "", placeholder: "Commands that worked, what went wrong, what to remember" });
-  box.addEventListener("input", () => {
-    if (box.value) state.notes[skill.id] = box.value;
-    else delete state.notes[skill.id];
-    save();
+// The skill you had open last, or the next unfinished one after it.
+function continueWith() {
+  const at = Math.max(0, all.findIndex((skill) => skill.id === state.current));
+  return [...all.slice(at), ...all.slice(0, at)].find((skill) => !state.done[skill.id]);
+}
+
+const heading = (text) => el("h1", { tabIndex: -1 }, ...rich(text));
+
+function bar(skills) {
+  const fill = el("i");
+  fill.style.width = `${(doneIn(skills) / skills.length) * 100}%`;
+  return el("span", { className: "bar" }, fill);
+}
+
+function homePage() {
+  const next = continueWith();
+  const started = state.current || doneIn(all);
+  return [
+    heading("OSCP skills"),
+    el("p", { className: "sub", textContent: `${doneIn(all)} of ${all.length} done` }),
+    next
+      ? el("a", { className: "btn continue", href: `#${next.id}` }, `${started ? "Continue" : "Start"}: `, ...rich(next.name))
+      : el("p", { className: "continue", textContent: "Every skill is done. Next, combine them on full practice boxes." }),
+    el("ul", {}, ...groups.map((group) => el("li", {},
+      el("a", { className: "group", href: `#${group.id}` },
+        el("span", { className: "muted", textContent: group.id }),
+        el("span", { className: "title", textContent: group.name }),
+        bar(group.skills),
+        el("span", { className: "count", textContent: `${doneIn(group.skills)}/${group.skills.length}` }))))),
+  ];
+}
+
+function groupPage(group) {
+  const count = el("p", { className: "sub" });
+  const showCount = () => { count.textContent = `${doneIn(group.skills)} of ${group.skills.length} done`; };
+  showCount();
+  return [
+    el("a", { className: "up", href: "#", textContent: "← All categories" }),
+    heading(group.name),
+    count,
+    el("ul", {}, ...group.skills.map((skill) => {
+      const check = el("input", { type: "checkbox", checked: Boolean(state.done[skill.id]) });
+      check.ariaLabel = `Done: ${skill.name.replaceAll("`", "")}`;
+      const row = el("li", { className: "skill" }, check,
+        el("a", { href: `#${skill.id}` }, el("span", { className: "title" }, ...rich(skill.name))));
+      row.classList.toggle("done", check.checked);
+      check.addEventListener("change", () => {
+        setDone(skill, check.checked);
+        row.classList.toggle("done", check.checked);
+        showCount();
+      });
+      return row;
+    })),
+  ];
+}
+
+// The message to send to Claude to get a practice lab for one skill.
+function labRequest(skill) {
+  const plain = (text) => text.replaceAll("`", "");
+  return `Build me a small practice lab for one OSCP skill.
+
+Skill: ${skill.id} ${plain(skill.name)} (${skill.group.name})
+What I should look for: ${plain(skill.look)}
+Main tool: ${plain(skill.tool)}
+
+Rules for the lab:
+- Practice only this skill. Do not make a full box or add other attack steps.
+- It must run on my own PC, stay reachable only from my PC, and work offline after the first download.
+- My PC runs Windows. Use small Docker containers inside a Kali virtual machine. If this skill needs a Windows or Active Directory target, tell me the download size and RAM first, before you build it.
+- Test the lab before you send it to me.
+
+Give me:
+- The commands to start, stop and reset the lab.
+- My task in one or two simple sentences.
+- Hint 1, Hint 2 and the full solution in separate files, so I only open what I need.
+- A way to check my answer.
+
+Do not show the answer in your message.`;
+}
+
+function labBox(skill) {
+  const text = el("textarea", { value: labRequest(skill), spellcheck: false, ariaLabel: "Lab request, you can edit it before copying" });
+  const copy = el("button", { type: "button", className: "btn plain", textContent: "Copy request" });
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(text.value);
+      say("Copied. Paste it to Claude.");
+    } catch {
+      text.select();
+      say("Press Ctrl+C to copy the selected text.");
+    }
   });
-  return el("div", { className: "note" }, el("label", { className: "label", htmlFor: box.id, textContent: label }), box);
+  return el("details", {}, el("summary", { textContent: "Ask Claude to build a lab for this" }), text, copy);
 }
 
-function button(text, onclick, className = "btn") {
-  return el("button", { type: "button", textContent: text, className, onclick });
-}
-
-function renderFocus() {
-  const skill = byId.get(state.current);
-  if (!skill) {
-    const next = nextAfter(null);
-    $("focus").replaceChildren(el("div", {},
-      el("h2", { textContent: next ? "Pick one skill to practice" : `All ${all.length} skills done` }),
-      next
-        ? button(`Start with ${next.id}`, () => practice(next), "btn primary")
-        : el("p", { className: "label", textContent: "Next, combine skills on full practice boxes." }),
-      el("div", { className: "actions" }, ...backButton())));
-    return;
-  }
-  $("focus").replaceChildren(
-    el("div", {},
-      el("p", { className: "label", textContent: `Practicing now: ${skill.id}, ${groups[skill.group].name}` }),
-      el("h2", {}, ...rich(skill.name)),
-      el("dl", {},
-        el("dt", { textContent: "Look for" }), el("dd", {}, ...rich(skill.look)),
-        el("dt", { textContent: "Tool" }), el("dd", {}, ...rich(skill.tool)),
-        el("dt", { textContent: "Done when" }), el("dd", { textContent: "You can repeat it the next day without notes" })),
-      el("div", { className: "actions" },
-        button("Mark done", () => setDone(skill, true), "btn primary"),
-        button("Skip for now", () => practice(nextAfter(skill.id))),
-        ...backButton())),
-    noteBox(skill, "Your notes"));
-}
-
-function renderRow(skill, searching) {
+function skillPage(skill) {
   const done = state.done[skill.id];
-  const current = state.current === skill.id;
-  const check = el("input", { type: "checkbox", id: `done-${skill.id}`, checked: Boolean(done) });
-  check.addEventListener("change", () => {
-    setDone(skill, check.checked);
-    $(`done-${skill.id}`)?.focus();
+  const at = all.indexOf(skill);
+  const [previous, next] = [all[at - 1], all[at + 1]];
+
+  const mark = el("button", { type: "button", className: done ? "btn plain mark" : "btn mark", textContent: done ? "Mark as not done" : "Mark done" });
+  mark.addEventListener("click", () => {
+    setDone(skill, !done);
+    if (!done && next) location.hash = next.id;
+    else render();
   });
-  const look = el("div", { className: "look" }, ...rich(skill.look));
-  if (done) look.append(` (done ${done})`);
-  if (searching) look.append(` (${groups[skill.group].name})`);
 
-  const notes = button(state.notes[skill.id] ? "Notes ✎" : "Notes", () => {
-    open = open === skill.id ? null : skill.id;
-    renderList();
-    $(open ? `note-${open}` : `notes-${skill.id}`)?.focus();
-  });
-  notes.id = `notes-${skill.id}`;
-  notes.ariaExpanded = String(open === skill.id);
-  notes.ariaLabel = `Notes for ${skill.id}`;
+  const pager = el("nav", { className: "pager", ariaLabel: "Skills" });
+  if (previous) pager.append(el("a", { href: `#${previous.id}` }, el("span", { className: "muted", textContent: "← Previous" }), el("span", { className: "title" }, ...rich(previous.name))));
+  pager.append(next
+    ? el("a", { href: `#${next.id}` }, el("span", { className: "muted", textContent: "Next →" }), el("span", { className: "title" }, ...rich(next.name)))
+    : el("a", { href: "#" }, el("span", { className: "muted", textContent: "Finish →" }), el("span", { className: "title", textContent: "All categories" })));
 
-  const row = el("li", { className: `${done ? "done" : ""} ${current ? "current" : ""}` },
-    el("div", { className: "row" },
-      check,
-      el("span", { className: "num", textContent: skill.id }),
-      el("div", {}, el("label", { className: "name", htmlFor: check.id }, ...rich(skill.name)), look),
-      el("div", { className: "tool" }, ...rich(skill.tool)),
-      current ? el("span", { className: "label", textContent: "Now" }) : notes));
-  if (open === skill.id && !current) {
-    const extra = el("div", { className: "extra" }, noteBox(skill, `Notes for ${skill.id}`));
-    if (!done) {
-      const start = button("Practice this now", () => { practice(skill); scrollTo({ top: 0 }); });
-      start.style.marginTop = "8px";
-      extra.append(start);
-    }
-    row.append(extra);
-  }
-  return row;
+  return [
+    el("a", { className: "up", href: `#${skill.group.id}`, textContent: `← ${skill.group.name}` }),
+    heading(skill.name),
+    el("p", { className: "sub", textContent: done ? `Skill ${skill.id}, done ${done}` : `Skill ${skill.id}` }),
+    el("dl", {},
+      el("dt", { textContent: "Look for" }), el("dd", {}, ...rich(skill.look)),
+      el("dt", { textContent: "Main tool" }), el("dd", {}, ...rich(skill.tool))),
+    mark,
+    labBox(skill),
+    pager,
+  ];
 }
 
-function renderList() {
-  const query = $("search").value.trim().toLowerCase();
-  const group = groups[shown];
-  let skills = query
-    ? all.filter((s) => `${s.id} ${s.name} ${s.look} ${s.tool} ${groups[s.group].name}`.replaceAll("`", "").toLowerCase().includes(query))
-    : group.skills;
-  $("title").textContent = query ? `${skills.length} matching ${skills.length === 1 ? "skill" : "skills"}` : `${shown + 1}. ${group.name}`;
-  $("intro").textContent = query ? "Across all groups" : group.intro;
-  const found = skills.length;
-  if ($("hideDone").checked) skills = skills.filter((s) => !state.done[s.id]);
-  $("list").replaceChildren(...(skills.length
-    ? skills.map((s) => renderRow(s, Boolean(query)))
-    : [el("li", { className: "empty", textContent: found ? "Everything here is done. Untick Hide done to see it." : "No skill matches. Try a tool name such as nmap." })]));
-}
-
-function renderNav() {
-  $("nav").replaceChildren(...groups.map((group, i) => {
-    const item = el("button", { type: "button", onclick: () => {
-      shown = i;
-      open = null;
-      $("search").value = "";
-      renderNav();
-      renderList();
-      $("nav").children[i].focus();
-    } },
-      el("span", { textContent: `${i + 1}. ${group.name}` }),
-      el("span", { textContent: `${doneIn(group.skills)}/${group.skills.length}` }));
-    if (i === shown) item.setAttribute("aria-current", "true");
-    return item;
-  }));
-}
-
+// The address decides the page: no hash is home, #1 is a category, #1.2 is a skill.
 function render() {
-  const done = doneIn(all);
-  $("totalText").textContent = `${done} of ${all.length} done`;
-  $("totalBar").style.width = `${(done / all.length) * 100}%`;
-  renderFocus();
-  renderNav();
-  renderList();
+  const item = byId.get(location.hash.slice(1));
+  if (item?.group) {
+    state.current = item.id;
+    save();
+  }
+  $("page").replaceChildren(...(item?.group ? skillPage(item) : item ? groupPage(item) : homePage()));
+  document.title = item ? `${item.name.replaceAll("`", "")} | OSCP skills` : "OSCP skills";
 }
 
-$("search").addEventListener("input", renderList);
-$("hideDone").addEventListener("change", renderList);
-
-$("export").addEventListener("click", () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
-  el("a", { href: url, download: `oscp-tracker-${today()}.json` }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  say("Backup saved to your downloads.");
-});
-
-$("import").addEventListener("click", () => $("file").click());
-$("file").addEventListener("change", async () => {
-  const file = $("file").files[0];
-  $("file").value = "";
-  if (!file) return;
-  try {
-    const raw = JSON.parse(await file.text());
-    if (typeof raw?.done !== "object" || typeof raw?.notes !== "object") throw new Error("not a backup");
-    const loaded = clean(raw);
-    // Merge, so loading an old backup never erases newer progress. Two different notes are both kept.
-    for (const [id, note] of Object.entries(loaded.notes)) {
-      const mine = state.notes[id];
-      state.notes[id] = !mine || note.includes(mine) ? note : mine.includes(note) ? mine : `${mine}\n\n${note}`;
-    }
-    state = clean({ done: { ...loaded.done, ...state.done }, notes: state.notes, current: state.current ?? loaded.current, back: state.back });
-    save();
-    render();
-    say("Backup added to your progress.");
-  } catch {
-    say("That file is not a tracker backup. Choose a file made with Save backup.");
-  }
+addEventListener("hashchange", () => {
+  render();
+  scrollTo(0, 0);
+  $("page").querySelector("h1").focus({ preventScroll: true });
 });
 
 function setTheme(theme) {
@@ -526,7 +414,7 @@ $("theme").addEventListener("click", () => {
   try { localStorage.setItem(`${KEY}-theme`, next); } catch {}
 });
 
-// Another tab changed the progress: show the newest version here too.
+// Another tab changed the progress.
 addEventListener("storage", (event) => {
   if (event.key !== KEY) return;
   state = load();
